@@ -13,7 +13,7 @@ function setStatus(connected) {
 function showError(message) {
   errorBox.textContent = message;
   errorBox.style.display = "block";
-  setTimeout(() => { errorBox.style.display = "none"; }, 7000);
+  setTimeout(() => { errorBox.style.display = "none"; }, 8000);
 }
 
 addressForm.addEventListener("submit", async (event) => {
