@@ -1,7 +1,7 @@
 {
   "name": "darkbrowse",
-  "version": "0.1.0",
-  "description": "A privacy-focused desktop browser routed through the Tor network",
+  "version": "0.2.0",
+  "description": "A Windows desktop browser prototype that routes web traffic through Tor",
   "main": "src/main.js",
   "author": "DarkBrowse contributors",
   "license": "MIT",
@@ -22,6 +22,13 @@
     "files": [
       "src/**/*",
       "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/tor",
+        "to": "tor",
+        "filter": ["**/*"]
+      }
     ],
     "win": {
       "target": [
