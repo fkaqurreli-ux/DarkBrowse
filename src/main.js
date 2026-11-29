@@ -64,8 +64,11 @@ function startTor() {
     };
 
     try {
+      const torCwd = path.isAbsolute(torExecutable) || torExecutable.includes(path.sep)
+        ? path.dirname(torExecutable)
+        : process.cwd();
       torProcess = spawn(torExecutable, args, {
-        cwd: path.dirname(torExecutable.includes(path.sep) ? torExecutable : process.cwd()),
+        cwd: torCwd,
         stdio: ["ignore", "pipe", "pipe"],
         windowsHide: true
       });
