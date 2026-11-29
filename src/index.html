@@ -10,23 +10,24 @@
 <body>
   <header class="topbar">
     <div class="brand"><span class="onion">◉</span><span>Dark<span class="accent">Browse</span></span></div>
-    <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Duke u lidhur me Tor...</span></div>
+    <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Duke nisur Tor...</span></div>
   </header>
   <nav class="toolbar">
     <button id="back" class="nav-btn" aria-label="Mbrapa">←</button>
     <button id="forward" class="nav-btn" aria-label="Përpara">→</button>
     <button id="reload" class="nav-btn" aria-label="Ringarko">↻</button>
     <form id="addressForm" class="address-form">
-      <span class="lock">♧</span>
-      <input id="address" autocomplete="off" spellcheck="false" placeholder="Shkruaj adresën ose kërko...">
+      <span class="lock">🧅</span>
+      <input id="address" autocomplete="off" spellcheck="false" placeholder="Shkruaj adresën .onion ose kërko në web...">
       <button type="submit" class="go-btn">Shko</button>
     </form>
   </nav>
   <section id="notice" class="notice">
     <div class="notice-icon">🧅</div>
     <h1>Mirë se erdhe në DarkBrowse</h1>
-    <p>Shfletimi kalon përmes rrjetit Tor kur lidhja është aktive.</p>
-    <p class="hint">Shkruaj një adresë në shiritin sipër për të filluar.</p>
+    <p>DarkBrowse nis Tor automatikisht dhe përdor lidhjen Tor për shfletim.</p>
+    <p class="hint">Mund të shkruash një adresë .onion ose një faqe normale në shiritin sipër.</p>
+    <p class="hint">Version eksperimental — nuk ofron mbrojtjet e plota të Tor Browser.</p>
   </section>
   <div id="error" class="error" role="alert"></div>
   <script src="renderer.js"></script>
