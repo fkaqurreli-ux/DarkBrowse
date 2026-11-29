@@ -29,6 +29,7 @@ jobs:
           $url = "https://dist.torproject.org/torbrowser/$version/$archiveName"
           Invoke-WebRequest -Uri $url -OutFile "$env:RUNNER_TEMP\tor-expert-bundle.tar.gz"
           New-Item -ItemType Directory -Force -Path "vendor\tor" | Out-Null
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\tor-unpacked" | Out-Null
           tar -xzf "$env:RUNNER_TEMP\tor-expert-bundle.tar.gz" -C "$env:RUNNER_TEMP\tor-unpacked"
           $torExe = Get-ChildItem "$env:RUNNER_TEMP\tor-unpacked" -Filter "tor.exe" -Recurse | Select-Object -First 1
           if (-not $torExe) { throw "tor.exe was not found in the official Tor Expert Bundle archive." }
