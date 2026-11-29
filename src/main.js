@@ -11,21 +11,35 @@ let mainWindow = null;
 let pageView = null;
 let torReady = false;
 
+app.commandLine.appendSwitch("disable-quic");
+app.commandLine.appendSwitch("force-webrtc-ip-handling-policy", "disable_non_proxied_udp");
+
 function findTorExecutable() {
-  // Set TOR_PATH to the full path of tor.exe on Windows.
-  return process.env.TOR_PATH || (process.platform === "win32" ? "tor.exe" : "tor");
+  const candidates = [
+    process.env.TOR_PATH,
+    app.isPackaged ? path.join(process.resourcesPath, "tor", "tor.exe") : null,
+    path.join(__dirname, "..", "vendor", "tor", "tor.exe")
+  ].filter(Boolean);
+
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+
+  return process.platform === "win32" ? "tor.exe" : "tor";
 }
 
 function startTor() {
   return new Promise((resolve, reject) => {
+    const torExecutable = findTorExecutable();
     const dataDir = path.join(app.getPath("userData"), "tor-data");
     fs.mkdirSync(dataDir, { recursive: true });
 
     const args = [
-      "--SocksPort", String(TOR_SOCKS_PORT),
+      "--SocksPort", `127.0.0.1:${TOR_SOCKS_PORT}`,
       "--DataDirectory", dataDir,
       "--ClientOnly", "1",
       "--SafeLogging", "1",
+      "--SafeSocks", "1",
       "--AvoidDiskWrites", "1",
       "--Log", "notice stdout"
     ];
@@ -34,26 +48,34 @@ function startTor() {
     const timeout = setTimeout(() => {
       if (!settled) {
         settled = true;
-        reject(new Error("Tor nuk u lidh brenda 120 sekondave. Kontrollo instalimin dhe rrjetin."));
+        reject(new Error("Tor nuk u lidh brenda 120 sekondave. Kontrollo internetin ose firewall-in."));
       }
     }, 120000);
 
-    try {
-      torProcess = spawn(findTorExecutable(), args, { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
-    } catch (error) {
+    const finish = (error) => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timeout);
-      reject(error);
+      if (error) reject(error);
+      else {
+        torReady = true;
+        resolve();
+      }
+    };
+
+    try {
+      torProcess = spawn(torExecutable, args, {
+        cwd: path.dirname(torExecutable.includes(path.sep) ? torExecutable : process.cwd()),
+        stdio: ["ignore", "pipe", "pipe"],
+        windowsHide: true
+      });
+    } catch (error) {
+      finish(new Error(`Nuk u nis Tor: ${error.message}`));
       return;
     }
 
     const inspectLog = (chunk) => {
-      const line = chunk.toString();
-      if (line.includes("Bootstrapped 100%") && !settled) {
-        settled = true;
-        torReady = true;
-        clearTimeout(timeout);
-        resolve();
-      }
+      if (chunk.toString().includes("Bootstrapped 100%")) finish();
     };
 
     torProcess.stdout.on("data", inspectLog);
@@ -63,41 +85,39 @@ function startTor() {
     });
 
     torProcess.on("error", (error) => {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timeout);
-        reject(new Error(`Nuk u nis Tor: ${error.message}. Instalo Tor Expert Bundle ose cakto TOR_PATH.`));
-      }
+      finish(new Error(`Nuk u nis Tor. Kontrollo TOR_PATH ose instalimin e Tor Expert Bundle: ${error.message}`));
     });
 
     torProcess.on("exit", (code) => {
       torReady = false;
-      if (!settled) {
-        settled = true;
-        clearTimeout(timeout);
-        reject(new Error(`Tor u mbyll para se të lidhej (exit ${code}).`));
-      } else {
-        sendStatus();
-      }
+      if (!settled) finish(new Error(`Tor u mbyll para lidhjes (exit ${code}).`));
+      sendStatus();
     });
   });
 }
 
 async function configureTorProxy() {
   const browserSession = session.fromPartition(BROWSER_PARTITION);
-  await browserSession.setProxy({
-    proxyRules: TOR_SOCKS,
-    proxyBypassRules: ""
-  });
+  browserSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
+  browserSession.setPermissionCheckHandler(() => false);
+  await browserSession.setProxy({ proxyRules: TOR_SOCKS, proxyBypassRules: "" });
   await browserSession.forceReloadProxyConfig();
 }
 
 function normalizeAddress(input) {
   const value = String(input || "").trim();
   if (!value) throw new Error("Shkruaj një adresë ose kërkim.");
-  if (/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(value)) return value;
+  if (/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(value)) {
+    const parsed = new URL(value);
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      throw new Error("Lejohen vetëm adresat HTTP dhe HTTPS.");
+    }
+    return parsed.href;
+  }
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.onion(?::\d+)?(\/.*)?$/i.test(value)) {
+    return `http://${value}`;
+  }
   if (/^[\w.-]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(value)) return `https://${value}`;
-  if (value.endsWith(".onion")) return `http://${value}`;
   return `https://duckduckgo.com/?q=${encodeURIComponent(value)}`;
 }
 
@@ -146,6 +166,7 @@ function createWindow() {
   });
 
   mainWindow.on("resize", () => {
+    if (!pageView || !mainWindow) return;
     const [width, height] = mainWindow.getContentSize();
     pageView.setBounds({ x: 0, y: 94, width, height: Math.max(100, height - 94) });
   });
@@ -165,13 +186,12 @@ function createWindow() {
 ipcMain.handle("navigate", async (_event, input) => {
   if (!torReady || !pageView) throw new Error("Tor nuk është lidhur. Shfletimi është bllokuar për të shmangur lidhjen direkte.");
   const url = normalizeAddress(input);
-  if (!/^https?:/i.test(url)) throw new Error("Lejohen vetëm adresat HTTP dhe HTTPS.");
   await pageView.webContents.loadURL(url);
   return { url };
 });
 
 ipcMain.handle("browser-action", (_event, action) => {
-  if (!pageView) return;
+  if (!pageView || !torReady) return;
   if (action === "back" && pageView.webContents.canGoBack()) pageView.webContents.goBack();
   if (action === "forward" && pageView.webContents.canGoForward()) pageView.webContents.goForward();
   if (action === "reload") pageView.webContents.reload();
@@ -183,15 +203,15 @@ ipcMain.handle("get-browser-state", () => ({
 }));
 
 app.whenReady().then(async () => {
+  createWindow();
   try {
     await startTor();
     await configureTorProxy();
-    createWindow();
+    sendStatus();
   } catch (error) {
-    createWindow();
-    mainWindow.webContents.once("did-finish-load", () => {
-      mainWindow.webContents.send("startup-error", error.message);
-    });
+    torReady = false;
+    mainWindow.webContents.send("startup-error", error.message);
+    sendStatus();
   }
 });
 
