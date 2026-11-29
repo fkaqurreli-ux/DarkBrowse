@@ -1,73 +1,65 @@
 # DarkBrowse
 
-**DarkBrowse** is an early Windows desktop browser prototype using Electron and a local Tor process. It is intended to route web traffic through Tor and support ordinary websites and `.onion` services.
+DarkBrowse is an experimental Windows 10/11 x64 desktop browser shell built with Electron. Its build pipeline downloads the **official Tor Expert Bundle** from the Tor Project and packages the Tor executable with the Windows installer. When Tor bootstraps successfully, browser HTTP/HTTPS traffic is configured to use the local Tor SOCKS proxy and `.onion` hostnames can be opened.
 
-> **Security warning:** This prototype is not a replacement for the official Tor Browser and is not ready for sensitive or high-risk activity. Tor routing alone does not provide Tor Browser's anti-fingerprinting, isolation, hardened configuration, or complete privacy protections.
+> [!WARNING]
+> **This is experimental software, not a secure replacement for Tor Browser.** Electron/Chromium does not provide Tor Browser's anti-fingerprinting defenses, hardened configuration, first-party isolation model, or independently audited privacy protections. Do not use DarkBrowse for sensitive activity, protection from a capable adversary, or situations where anonymity is essential. Prefer the official [Tor Browser](https://www.torproject.org/download/) for those purposes.
 
-## Features in this prototype
+## Current capabilities
 
-- Electron desktop shell for Windows.
-- Local Tor process startup and SOCKS5 proxy configuration.
-- HTTP/HTTPS navigation and `.onion` address support.
-- Navigation controls and a dark interface.
-- No intentional direct-connection fallback: navigation is blocked when Tor is not bootstrapped.
+- Windows x64 desktop app with a dark interface.
+- Starts the bundled Tor process automatically (no separate Tor installation required in the packaged build).
+- Uses a local SOCKS5 proxy after Tor reports 100% bootstrap.
+- Opens regular HTTP/HTTPS websites and `.onion` addresses.
+- Blocks app-initiated navigation until Tor is connected; no intentional direct-connect fallback.
+- Denies browser permission requests and disables QUIC / non-proxied WebRTC UDP as additional precautions.
 
-## Requirements
+## Download the Windows installer
 
-- Windows 10/11 x64
-- Node.js LTS and npm
-- Tor Expert Bundle for Windows (the `tor.exe` executable)
+1. Open the repository's [Actions page](https://github.com/fkaqurreli-ux/DarkBrowse/actions).
+2. Open the latest successful **Build DarkBrowse for Windows** run.
+3. Under **Artifacts**, download `DarkBrowse-Windows-x64` and extract the installer.
+4. Run the installer on Windows 10/11 x64.
 
-Download Tor only from the official Tor Project: https://www.torproject.org/download/tor/
+The first Tor connection can take a few minutes and may be blocked by restrictive networks or firewalls. The workflow obtains the Tor Expert Bundle from the official Tor Project distribution server. Tor bundle version is pinned in `.github/workflows/build-windows.yml` and should be updated deliberately.
 
-## Run from source
+## Build locally
 
-1. Install Node.js.
-2. Download and extract the Windows Tor Expert Bundle from the official Tor Project.
-3. Clone this repository and open PowerShell in the project folder.
-4. Install dependencies:
+Requirements: Node.js 22+, npm, Windows x64, and the official Tor Expert Bundle.
+
+1. Clone this repository.
+2. Extract the official Windows x64 Tor Expert Bundle and copy the folder containing `tor.exe` and its companion files into `vendor/tor/`.
+3. Run:
 
    ```powershell
    npm install
-   ```
-
-5. Set the path to your Tor executable (adjust the path to where you extracted it):
-
-   ```powershell
-   $env:TOR_PATH = "C:\Tools\Tor\tor.exe"
-   ```
-
-6. Start DarkBrowse:
-
-   ```powershell
    npm start
    ```
 
-If `tor.exe` is already available on PATH, the `TOR_PATH` variable is not required.
+4. To create the installer:
 
-## Build the Windows installer
+   ```powershell
+   npm run dist
+   ```
 
-From PowerShell in the repository:
+For development, alternatively set `TOR_PATH` to the full path of `tor.exe`.
 
-```powershell
-npm install
-npm run dist
-```
+## Test Tor connectivity
 
-The NSIS installer will be created in the `dist` folder. The installer currently does **not** bundle Tor; users must install the official Tor Expert Bundle and configure `TOR_PATH` or PATH.
+After the status indicates Tor is connected, visit [check.torproject.org](https://check.torproject.org/) from inside DarkBrowse. This is a basic routing check only; it is not a privacy or anonymity audit.
 
-## Verify Tor routing
+To try an onion service, enter its complete `.onion` hostname in the address bar. Onion services can be offline, mistyped, or malicious. Only use onion addresses from sources you trust.
 
-After DarkBrowse reports that Tor is connected, visit https://check.torproject.org/ in the app. Do not enter sensitive credentials while testing this prototype.
+## Known limitations / security work still required
 
-## Roadmap before a public stable release
+- No Tor Browser-style anti-fingerprinting or standardized browser identity.
+- No independently audited network-leak testing; DNS, WebRTC, Chromium networking, extensions, downloads, and crash behavior require further review.
+- No automatic update mechanism for the Tor bundle or DarkBrowse.
+- The packaged Tor archive is downloaded from the official distribution server by CI; signature verification is not yet automated.
+- No signed Windows installer.
 
-- Bundle a verified, official Tor Expert Bundle with the installer and maintain its update process.
-- Add secure browser defaults, site isolation, download controls, and permission prompts.
-- Review DNS, WebRTC, proxy bypass, crash reporting, and all network paths for leaks.
-- Add automated tests and independent security review.
-- Add signed Windows releases and a documented update channel.
+Use the official Tor Browser when privacy and anonymity matter.
 
 ## License
 
-MIT
+MIT. Tor is a separate project distributed by the Tor Project under its own licenses and terms.
