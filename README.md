@@ -60,9 +60,13 @@ To try an onion service, enter its complete `.onion` hostname in the address bar
 
 Use the official Tor Browser when privacy and anonymity matter.
 
-## Cross-platform development
+## Android development build
 
-A native Android/iOS/desktop roadmap is documented in [docs/CROSS_PLATFORM_PLAN.md](docs/CROSS_PLATFORM_PLAN.md), with planned packages and build requirements in [docs/RELEASE_MATRIX.md](docs/RELEASE_MATRIX.md). The shared Flutter application work is tracked under [apps/flutter](apps/flutter/README.md). These are development plans, not downloadable mobile builds; the current executable prototype remains Windows-only until the platform browser engines and Tor routing are implemented and tested.
+A native Android application is now under [apps/android](apps/android). It embeds the Tor Project's Arti Mobile runtime and configures Android WebView to use its local SOCKS proxy. The proxy configuration deliberately has no direct-connection fallback, so a failed Tor route should fail closed.
+
+To build a debug APK, open the [Android APK workflow](https://github.com/fkaqurreli-ux/DarkBrowse/actions/workflows/build-android.yml), run it with **Run workflow**, then download the `DarkBrowse-Android-debug` artifact from a successful run. This is a development build, not a security-audited Tor Browser replacement. Verify routing at [check.torproject.org](https://check.torproject.org/); WebView proxy behavior, DNS handling, onion services, and leak resistance still require device testing. Do not use it for sensitive anonymity needs yet.
+
+The desktop prototype remains Windows-only. Cross-platform plans are in [docs/CROSS_PLATFORM_PLAN.md](docs/CROSS_PLATFORM_PLAN.md).
 
 ## License
 
