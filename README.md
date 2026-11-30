@@ -60,6 +60,10 @@ To try an onion service, enter its complete `.onion` hostname in the address bar
 
 Use the official Tor Browser when privacy and anonymity matter.
 
+## Cross-platform development
+
+A native Android/iOS/desktop roadmap is documented in [docs/CROSS_PLATFORM_PLAN.md](docs/CROSS_PLATFORM_PLAN.md), with planned packages and build requirements in [docs/RELEASE_MATRIX.md](docs/RELEASE_MATRIX.md). The shared Flutter application work is tracked under [apps/flutter](apps/flutter/README.md). These are development plans, not downloadable mobile builds; the current executable prototype remains Windows-only until the platform browser engines and Tor routing are implemented and tested.
+
 ## License
 
 MIT. Tor is a separate project distributed by the Tor Project under its own licenses and terms.
