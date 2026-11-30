@@ -51,7 +51,7 @@ function startTor() {
     const finish = error => {
       if (settled) return;
       settled = true; clearTimeout(timer);
-      if (error) reject(error); else { torReady = true; resolve(); }
+      if (error) reject(error); else resolve();
     };
     try {
       torProcess = spawn(executable, args, {
@@ -225,6 +225,7 @@ app.whenReady().then(async () => {
   createWindow();
   try {
     await startTor(); await configureTor();
+    torReady = true;
     broadcast("tor-status", { connected: true });
     broadcast("startup-ready", true);
   } catch (error) {
