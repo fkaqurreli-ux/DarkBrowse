@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b12"><title>DarkBrowse</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#22204b 0,#101321 42%,#090b12 78%);color:#f4f5fb;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:24px}.wrap{width:min(720px,100%);text-align:center}.logo{width:76px;height:76px;border:1px solid #514c92;border-radius:24px;display:grid;place-items:center;margin:0 auto 22px;background:#17172b;font-size:36px;box-shadow:0 12px 50px #0008}h1{font-size:clamp(38px,8vw,64px);line-height:1.05;margin:0;letter-spacing:-2px}h1 span{color:#9b8cff}.sub{color:#aeb2c5;font-size:18px;margin:16px auto 30px;max-width:540px}.panel{background:#111522;border:1px solid #292f43;border-radius:20px;padding:22px;text-align:left;box-shadow:0 24px 70px #0006}.status{display:flex;align-items:center;gap:10px;color:#f0c36d;font-size:14px;margin-bottom:14px}.dot{width:9px;height:9px;border-radius:50%;background:#e8b64e;box-shadow:0 0 14px #e8b64e}.bar{display:flex;gap:10px;background:#090d17;border:1px solid #30364b;border-radius:12px;padding:7px}.bar input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;padding:8px;font-size:15px}.bar button,.links a{border:0;border-radius:9px;background:#7566e8;color:white;padding:10px 16px;text-decoration:none;font-weight:650;cursor:pointer}.hint{color:#9da4b8;font-size:13px;margin:12px 2px 0}.notice{margin:20px 0 0;padding:16px;border:1px solid #56472b;background:#211b12;border-radius:14px;color:#e8d5ad;font-size:14px}.links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}.links a.secondary{background:#20263a;border:1px solid #39415c}.foot{color:#737b91;font-size:12px;margin-top:30px}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #a99fff;outline-offset:3px}
+</style></head>
+<body><main class="wrap">
+<div class="logo" aria-hidden="true">◈</div>
+<h1>Dark<span>Browse</span></h1>
+<p class="sub">Një projekt për shfletim më privat në internet. Ndërtimi dhe testimi janë ende në zhvillim.</p>
+<section class="panel">
+<div class="status"><i class="dot"></i> Versioni web — demonstrim, jo lidhje Tor</div>
+<form class="bar" id="search"><input id="q" aria-label="Kërko në internet" placeholder="Shkruaj kërkimin ose adresën e faqes…" autocomplete="off"><button type="submit">Kërko</button></form>
+<p class="hint">Kërkimi hap rezultate në shfletuesin tënd aktual. Nuk e anonimizon trafikun.</p>
+</section>
+<div class="notice"><strong>Shënim i rëndësishëm:</strong> Kjo faqe nuk është vetë shfletues Tor dhe nuk hap adresa .onion përmes Tor. Mos e përdor si mjet anonimiteti. Aplikacioni DarkBrowse për Windows dhe versionet mobile nuk janë ende gati për instalim.</div>
+<nav class="links"><a href="https://github.com/fkaqurreli-ux/DarkBrowse">Kodi në GitHub</a><a class="secondary" href="https://github.com/fkaqurreli-ux/DarkBrowse/actions">Ndërtimet dhe përditësimet</a></nav>
+<p class="foot">DarkBrowse · Projekt në zhvillim · Open source</p>
+</main><script>
+document.getElementById('search').addEventListener('submit',function(e){e.preventDefault();let v=document.getElementById('q').value.trim();if(!v)return;let url=/^https?:\/\//i.test(v)?v:'https://duckduckgo.com/?q='+encodeURIComponent(v);window.open(url,'_blank','noopener,noreferrer')});
+</script></body></html>
